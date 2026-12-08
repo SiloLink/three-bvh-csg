@@ -1,4 +1,4 @@
-import { Mesh, Matrix4 } from 'three';
+import { Box3, Mesh, Matrix4 } from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { HalfEdgeMap } from './HalfEdgeMap.js';
 import { areSharedArrayBuffersSupported, convertToSharedArrayBuffer, getTriCount } from './utils/geometryUtils.js';
@@ -82,15 +82,22 @@ export class Brush extends Mesh {
 
 		// generate bounds tree
 		geometry.boundsTree = new MeshBVH( geometry, { targetLeafSize: 3, indirect: true, useSharedArrayBuffer } );
+		if ( ! geometry.boundingBox ) {
 
-		// generate half edges
+			geometry.boundingBox = new Box3();
+
+		}
+
+		geometry.boundsTree.getBoundingBox( geometry.boundingBox );
+
+		// defer half edge construction until whole-triangle traversal actually needs it
 		if ( ! geometry.halfEdges ) {
 
 			geometry.halfEdges = new HalfEdgeMap();
 
 		}
 
-		geometry.halfEdges.updateFrom( geometry );
+		geometry.halfEdges.markPending( geometry );
 
 		// save group indices for materials
 		const triCount = getTriCount( geometry );

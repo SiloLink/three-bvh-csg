@@ -86,6 +86,9 @@ export class GeometryBuilder {
 		this.forwardIndexMap = new Map();
 		this.invertedIndexMap = new Map();
 		this.interpolatedFields = {};
+		this.isPositionOnly = false;
+		this.isPositionAndNormal = false;
+		this._flatNormal = false;
 
 	}
 
@@ -113,15 +116,21 @@ export class GeometryBuilder {
 
 		}
 
-		for ( const key in attributeData.attributes ) {
+		for ( const key in attributeData ) {
 
 			if ( ! relevantAttributes.includes( key ) ) {
 
-				attributeData.delete( key );
+				delete attributeData[ key ];
 
 			}
 
 		}
+
+		this.isPositionOnly = relevantAttributes.length === 1 && relevantAttributes[ 0 ] === 'position';
+		this.isPositionAndNormal =
+			relevantAttributes.length === 2 &&
+			( ( relevantAttributes[ 0 ] === 'position' && relevantAttributes[ 1 ] === 'normal' ) ||
+				( relevantAttributes[ 0 ] === 'normal' && relevantAttributes[ 1 ] === 'position' ) );
 
 	}
 
@@ -130,6 +139,7 @@ export class GeometryBuilder {
 
 		const { attributeData, interpolatedFields } = this;
 		const { attributes } = geometry;
+		this._flatNormal = false;
 
 		for ( const key in attributeData ) {
 
@@ -153,6 +163,12 @@ export class GeometryBuilder {
 				v0 = _vec3_0.fromBufferAttribute( attr, i0 ).applyNormalMatrix( normalMatrix );
 				v1 = _vec3_1.fromBufferAttribute( attr, i1 ).applyNormalMatrix( normalMatrix );
 				v2 = _vec3_2.fromBufferAttribute( attr, i2 ).applyNormalMatrix( normalMatrix );
+				if ( v0.x === v1.x && v0.y === v1.y && v0.z === v1.z &&
+					v0.x === v2.x && v0.y === v2.y && v0.z === v2.z ) {
+
+					this._flatNormal = true;
+
+				}
 
 			} else if ( key === 'tangent' ) {
 
@@ -185,6 +201,176 @@ export class GeometryBuilder {
 
 	}
 
+	appendPositionTriangle( group, a, b, c, i0 = null, i1 = null, i2 = null, invert = false ) {
+
+		const { groupIndices, attributeData, forwardIndexMap, invertedIndexMap } = this;
+		while ( groupIndices.length <= group ) {
+
+			groupIndices.push( new AttributeData( Uint32Array ) );
+
+		}
+
+		const indexMap = invert ? invertedIndexMap : forwardIndexMap;
+		const indexData = groupIndices[ group ];
+		const posArr = attributeData.position;
+
+		const v1 = invert ? c : b;
+		const v2 = invert ? b : c;
+		const idx1 = invert ? i2 : i1;
+		const idx2 = invert ? i1 : i2;
+
+		if ( i0 !== null ) {
+
+			let mapped = indexMap.get( i0 );
+			if ( mapped === undefined ) {
+
+				mapped = posArr.count;
+				indexMap.set( i0, mapped );
+				posArr.push( a.x + 0, a.y + 0, a.z + 0 );
+
+			}
+
+			indexData.push( mapped );
+
+		} else {
+
+			indexData.push( posArr.count );
+			posArr.push( a.x + 0, a.y + 0, a.z + 0 );
+
+		}
+
+		if ( idx1 !== null ) {
+
+			let mapped = indexMap.get( idx1 );
+			if ( mapped === undefined ) {
+
+				mapped = posArr.count;
+				indexMap.set( idx1, mapped );
+				posArr.push( v1.x + 0, v1.y + 0, v1.z + 0 );
+
+			}
+
+			indexData.push( mapped );
+
+		} else {
+
+			indexData.push( posArr.count );
+			posArr.push( v1.x + 0, v1.y + 0, v1.z + 0 );
+
+		}
+
+		if ( idx2 !== null ) {
+
+			let mapped = indexMap.get( idx2 );
+			if ( mapped === undefined ) {
+
+				mapped = posArr.count;
+				indexMap.set( idx2, mapped );
+				posArr.push( v2.x + 0, v2.y + 0, v2.z + 0 );
+
+			}
+
+			indexData.push( mapped );
+
+		} else {
+
+			indexData.push( posArr.count );
+			posArr.push( v2.x + 0, v2.y + 0, v2.z + 0 );
+
+		}
+
+	}
+
+	appendFlatNormalTriangle( group, a, b, c, i0 = null, i1 = null, i2 = null, invert = false ) {
+
+		const { groupIndices, attributeData, interpolatedFields, forwardIndexMap, invertedIndexMap } = this;
+		while ( groupIndices.length <= group ) {
+
+			groupIndices.push( new AttributeData( Uint32Array ) );
+
+		}
+
+		const indexMap = invert ? invertedIndexMap : forwardIndexMap;
+		const indexData = groupIndices[ group ];
+		const posArr = attributeData.position;
+		const normArr = attributeData.normal;
+		const n = _vec3.copy( interpolatedFields.normal[ 0 ] ).normalize();
+		if ( invert ) n.multiplyScalar( - 1 );
+		const nx = n.x + 0, ny = n.y + 0, nz = n.z + 0;
+
+		const v1 = invert ? c : b;
+		const v2 = invert ? b : c;
+		const idx1 = invert ? i2 : i1;
+		const idx2 = invert ? i1 : i2;
+
+		if ( i0 !== null ) {
+
+			let mapped = indexMap.get( i0 );
+			if ( mapped === undefined ) {
+
+				mapped = posArr.count;
+				indexMap.set( i0, mapped );
+				posArr.push( a.x + 0, a.y + 0, a.z + 0 );
+				normArr.push( nx, ny, nz );
+
+			}
+
+			indexData.push( mapped );
+
+		} else {
+
+			indexData.push( posArr.count );
+			posArr.push( a.x + 0, a.y + 0, a.z + 0 );
+			normArr.push( nx, ny, nz );
+
+		}
+
+		if ( idx1 !== null ) {
+
+			let mapped = indexMap.get( idx1 );
+			if ( mapped === undefined ) {
+
+				mapped = posArr.count;
+				indexMap.set( idx1, mapped );
+				posArr.push( v1.x + 0, v1.y + 0, v1.z + 0 );
+				normArr.push( nx, ny, nz );
+
+			}
+
+			indexData.push( mapped );
+
+		} else {
+
+			indexData.push( posArr.count );
+			posArr.push( v1.x + 0, v1.y + 0, v1.z + 0 );
+			normArr.push( nx, ny, nz );
+
+		}
+
+		if ( idx2 !== null ) {
+
+			let mapped = indexMap.get( idx2 );
+			if ( mapped === undefined ) {
+
+				mapped = posArr.count;
+				indexMap.set( idx2, mapped );
+				posArr.push( v2.x + 0, v2.y + 0, v2.z + 0 );
+				normArr.push( nx, ny, nz );
+
+			}
+
+			indexData.push( mapped );
+
+		} else {
+
+			indexData.push( posArr.count );
+			posArr.push( v2.x + 0, v2.y + 0, v2.z + 0 );
+			normArr.push( nx, ny, nz );
+
+		}
+
+	}
+
 	// push data from the given barycoord onto the geometry
 	appendInterpolatedAttributeData( group, barycoord, index = null, invert = false ) {
 
@@ -203,7 +389,12 @@ export class GeometryBuilder {
 
 		} else {
 
-			indexMap.set( index, attributeData.position.count );
+			if ( index !== null ) {
+
+				indexMap.set( index, attributeData.position.count );
+
+			}
+
 			indexData.push( attributeData.position.count );
 
 			for ( const key in interpolatedFields ) {
