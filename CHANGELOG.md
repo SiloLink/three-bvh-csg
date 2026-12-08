@@ -6,6 +6,23 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [@silolink/three-bvh-csg 0.2.0] - 2026-12-08
+
+Includes upstream `three-bvh-csg` 0.0.19.
+
+### Changed
+- Build the half edge map only when whole-triangle traversal needs it.
+- Collect the triangle pairs of an INTERSECTION through a BVH traversal clipped to the other operand's planes when one operand is much smaller than the other.
+- Classify whole triangles of an INTERSECTION per connected component after a bounds test, and keep the components of an unchanged brush between evaluations.
+- Write results that carry only positions, or flat normals, without attribute interpolation.
+- Split a triangle cut by a few chords as a convex polygon in 2D instead of through the CDT.
+- These paths change which triangles are split and how: volumes computed from results differ from 0.1.0 on real models.
+
+### Fixed
+- Keep the interior of a closed intersection loop that lies strictly inside one triangle in CDT mode.
+- Evaluator: no error when an Evaluator is reused after entries were removed from "attributes" (upstream 0.0.19).
+- Correct results with three-mesh-bvh 0.10.0, which changed the triangle indices passed by "bvhcast" (upstream 0.0.19); 0.9.11 and newer remain supported.
+
 ## [@silolink/three-bvh-csg 0.1.0] - 2026-09-10
 
 ### Changed
