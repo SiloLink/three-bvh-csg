@@ -32,17 +32,17 @@ See projects like [Manifold CAD](https://github.com/elalish/manifold) for CAD op
 
 # Examples
 
-[Simple CSG](https://gkjohnson.github.io/three-bvh-csg/examples/bundle/simple.html)
+[Simple CSG](https://gkjohnson.github.io/three-bvh-csg/simple.html)
 
-[Complex Model CSG](https://gkjohnson.github.io/three-bvh-csg/examples/bundle/geometry.html)
+[Complex Model CSG](https://gkjohnson.github.io/three-bvh-csg/geometry.html)
 
-[Hollow Operations](https://gkjohnson.github.io/three-bvh-csg/examples/bundle/hollow.html)
+[Hollow Operations](https://gkjohnson.github.io/three-bvh-csg/hollow.html)
 
-[Multi Material CSG](https://gkjohnson.github.io/three-bvh-csg/examples/bundle/multimaterial.html)
+[Multi Material CSG](https://gkjohnson.github.io/three-bvh-csg/multimaterial.html)
 
-[Multi Operation CSG](https://gkjohnson.github.io/three-bvh-csg/examples/bundle/multiop.html)
+[Multi Operation CSG](https://gkjohnson.github.io/three-bvh-csg/multiop.html)
 
-[Hierarchical Operations](https://gkjohnson.github.io/three-bvh-csg/examples/bundle/hierarchy.html)
+[Hierarchical Operations](https://gkjohnson.github.io/three-bvh-csg/hierarchy.html)
 
 # Use
 
@@ -137,7 +137,23 @@ A class with the same interface as `THREE.Group` but used to group a list of Ope
 
 ## Evaluator
 
-### useCDTClipping
+### .attributes
+
+```js
+attributes = [ 'position', 'uv', 'normal' ] : String[]
+```
+
+The set of geometry attributes to transfer to the result geometry.
+
+### .debug
+
+```js
+debug : OperationDebugData
+```
+
+The debug data object. Set `debug.enabled = true` before calling `evaluate` to collect intersection data.
+
+### .useCDTClipping
 
 ```js
 useCDTClipping = false : Boolean
@@ -224,12 +240,12 @@ This class is used in the constructor of the Evaluator class. When the Evaluator
 enabled = false : Boolean
 ```
 
-Whether to collect the debug data during CSG operations which has a performance a memory cost.
+Whether to collect the debug data during CSG operations which has a performance and memory cost.
 
 ### .intersectionEdges
 
 ```js
-intersectionEdges = [] : Line3
+intersectionEdges = [] : Line3[]
 ```
 
 A list of edges formed by intersecting triangles during the CSG process.
@@ -320,7 +336,7 @@ setEdges( edges : Line3[] ) : void
 
 Sets the list of lines to be visualized.
 
-## HalfEdgeMapHelper
+## HalfEdgeHelper
 
 _extends EdgesHelper_
 
@@ -329,7 +345,7 @@ This is a helper class that takes the `HalfEdgeMap` object and visualizes the co
 ### .setHalfEdges
 
 ```js
-setHalfEdges( geometry : Geometry, halfEdges : HalfEdgeMap ) : void
+setHalfEdges( geometry : BufferGeometry, halfEdges : HalfEdgeMap ) : void
 ```
 
 Sets the half edge map to visualize along with the associated geometry.

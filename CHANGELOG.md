@@ -41,6 +41,14 @@ First scoped release, based on SiloLink main `8a53705` and upstream `three-bvh-c
 - Mirrored coplanar classification and preservation of shear in result transforms still have known defects in this baseline.
 - Geometry must satisfy the documented input topology requirements; degenerate or non-manifold inputs are not repaired automatically.
 
+## [0.0.19] - 2026-11-24
+### Changed
+- Adjusted minimum three-mesh-bvh version.
+
+### Fixed
+- Evaluator: Fixed an error when reusing an Evaluator after removing entries from "attributes".
+- Fixed results with three-mesh-bvh v0.10.0, which changed the triangle indices passed by "bvhcast".
+
 ## [0.0.18] - 2026-02-17
 ### Added
 - Small performance improvement during whole triangle traversal.

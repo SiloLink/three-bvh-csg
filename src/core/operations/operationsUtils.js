@@ -1,4 +1,5 @@
 import { Box3, Ray, Matrix4, DoubleSide, Line3, Vector3 } from 'three';
+import * as MeshBVHLib from 'three-mesh-bvh';
 import { ExtendedTriangle } from 'three-mesh-bvh';
 import { IntersectionMap } from '../IntersectionMap.js';
 import {
@@ -14,6 +15,10 @@ import { getTriCount } from '../utils/geometryUtils.js';
 import { isTriDegenerate } from '../utils/triangleUtils.js';
 import { getCoplanarIntersectionEdges, isTriangleCoplanar } from '../utils/intersectionUtils.js';
 import { Pool } from '../utils/Pool.js';
+
+// "bvhcast" passes resolved triangle indices as of three-mesh-bvh v0.10.0, the first version with "REVISION"
+// TODO: remove this once the peer dependency is bumped to three-mesh-bvh v0.10.0
+const RESOLVE_INDICES = ! ( 'REVISION' in MeshBVHLib );
 
 const _ray = new Ray();
 const _matrix = new Matrix4();
@@ -431,8 +436,8 @@ export function collectIntersectingTriangles( a, b, collectEdges = true ) {
 
 			if ( ! trianglesAabbOverlap( triangleA, triangleB, AABB_MARGIN ) ) return false;
 
-			const va = a.geometry.boundsTree.resolveTriangleIndex( ia );
-			const vb = b.geometry.boundsTree.resolveTriangleIndex( ib );
+			const va = RESOLVE_INDICES ? a.geometry.boundsTree.resolveTriangleIndex( ia ) : ia;
+			const vb = RESOLVE_INDICES ? b.geometry.boundsTree.resolveTriangleIndex( ib ) : ib;
 			recordPairIfIntersecting(
 				triangleA,
 				triangleB,
